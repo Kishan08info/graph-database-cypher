@@ -1,0 +1,39 @@
+[
+  {
+    "cypher": "MATCH (a:Customer {id: 'C0061'})-[:PAYS_WITH]->(m:PaymentMethod)<-[:PAYS_WITH]-(b:Customer)\nWHERE b.id <> 'C0061'\nRETURN DISTINCT b.id, b.name",
+    "columns": [
+      "b.id",
+      "b.name"
+    ],
+    "rows": [
+      [
+        "C0027",
+        "Elsa Okafor"
+      ],
+      [
+        "C0080",
+        "Tom Ali"
+      ],
+      [
+        "C0201",
+        "Noah Dubois"
+      ],
+      [
+        "C0036",
+        "Yusuf Singh"
+      ],
+      [
+        "C0038",
+        "Mina Patel"
+      ],
+      [
+        "C0175",
+        "Tom Haddad"
+      ],
+      [
+        "C0230",
+        "Clara Haddad"
+      ]
+    ]
+  }
+]

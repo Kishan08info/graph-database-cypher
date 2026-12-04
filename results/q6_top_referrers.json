@@ -1,0 +1,62 @@
+[
+  {
+    "cypher": "MATCH (r:Customer)-[:REFERRED]->(c:Customer)\nRETURN r.id, r.plan, count(c) AS referred\nORDER BY referred DESC\nLIMIT 10",
+    "columns": [
+      "r.id",
+      "r.plan",
+      "referred"
+    ],
+    "rows": [
+      [
+        "C0176",
+        "starter",
+        5
+      ],
+      [
+        "C0263",
+        "starter",
+        5
+      ],
+      [
+        "C0265",
+        "growth",
+        5
+      ],
+      [
+        "C0137",
+        "pro",
+        4
+      ],
+      [
+        "C0165",
+        "growth",
+        4
+      ],
+      [
+        "C0177",
+        "starter",
+        4
+      ],
+      [
+        "C0023",
+        "starter",
+        3
+      ],
+      [
+        "C0152",
+        "enterprise",
+        3
+      ],
+      [
+        "C0187",
+        "growth",
+        3
+      ],
+      [
+        "C0273",
+        "pro",
+        3
+      ]
+    ]
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "cypher": "MATCH (c:Customer)-[:PAYS_WITH]->(m:PaymentMethod)\nRETURN m.id, count(c) AS customers\nORDER BY customers DESC, m.id\nLIMIT 10",
+    "columns": [
+      "m.id",
+      "customers"
+    ],
+    "rows": [
+      [
+        "M0044",
+        7
+      ],
+      [
+        "M0064",
+        7
+      ],
+      [
+        "M0106",
+        7
+      ],
+      [
+        "M0197",
+        7
+      ],
+      [
+        "M0072",
+        6
+      ],
+      [
+        "M0110",
+        6
+      ],
+      [
+        "M0112",
+        6
+      ],
+      [
+        "M0128",
+        6
+      ],
+      [
+        "M0142",
+        6
+      ],
+      [
+        "M0146",
+        6
+      ]
+    ]
+  }
+]

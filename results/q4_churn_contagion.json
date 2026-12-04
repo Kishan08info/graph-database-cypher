@@ -1,0 +1,46 @@
+[
+  {
+    "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = true\nRETURN count(c) AS n",
+    "columns": [
+      "n"
+    ],
+    "rows": [
+      [
+        34
+      ]
+    ]
+  },
+  {
+    "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = true AND c.churned = true\nRETURN count(c) AS n",
+    "columns": [
+      "n"
+    ],
+    "rows": [
+      [
+        18
+      ]
+    ]
+  },
+  {
+    "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = false\nRETURN count(c) AS n",
+    "columns": [
+      "n"
+    ],
+    "rows": [
+      [
+        124
+      ]
+    ]
+  },
+  {
+    "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = false AND c.churned = true\nRETURN count(c) AS n",
+    "columns": [
+      "n"
+    ],
+    "rows": [
+      [
+        23
+      ]
+    ]
+  }
+]

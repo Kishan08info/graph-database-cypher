@@ -1,0 +1,37 @@
+[
+  {
+    "cypher": "MATCH (seed:Customer {id: 'C0265'})-[:REFERRED*1..2]->(c:Customer)-[:PLACED]->(o:Order)-[:CONTAINS]->(p:Product)\nWHERE o.status = 'paid'\nRETURN p.name, count(o) AS orders, sum(o.amount) AS order_value\nORDER BY order_value DESC\nLIMIT 5",
+    "columns": [
+      "p.name",
+      "orders",
+      "order_value"
+    ],
+    "rows": [
+      [
+        "CSV Import",
+        10,
+        3331.25
+      ],
+      [
+        "SSO Add-on",
+        9,
+        2865.33
+      ],
+      [
+        "Team Seats Pack",
+        8,
+        2578.1
+      ],
+      [
+        "Training Credits",
+        6,
+        2012.9
+      ],
+      [
+        "Priority Support",
+        7,
+        1910.6499999999999
+      ]
+    ]
+  }
+]

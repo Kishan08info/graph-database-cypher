@@ -1,0 +1,19 @@
+[
+  {
+    "cypher": "MATCH (seed:Customer {id: 'C0265'})-[r:REFERRED*1..4]->(c:Customer)\nWHERE c.churned = true\nRETURN c.id, length(r) AS depth\nORDER BY depth",
+    "columns": [
+      "c.id",
+      "depth"
+    ],
+    "rows": [
+      [
+        "C0222",
+        1
+      ],
+      [
+        "C0056",
+        2
+      ]
+    ]
+  }
+]

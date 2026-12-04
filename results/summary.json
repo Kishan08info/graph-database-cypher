@@ -1,0 +1,478 @@
+{
+  "graph": {
+    "nodes": 2658,
+    "edges": 6841,
+    "labels": {
+      "Plan": 4,
+      "Product": 24,
+      "Customer": 300,
+      "PaymentMethod": 320,
+      "Order": 2010
+    },
+    "types": {
+      "ON_PLAN": 300,
+      "REFERRED": 158,
+      "PAYS_WITH": 355,
+      "PLACED": 2010,
+      "CONTAINS": 4018
+    }
+  },
+  "queries": {
+    "q1_referral_reach": {
+      "seconds": 0.0008,
+      "statements": [
+        {
+          "cypher": "MATCH (seed:Customer {id: 'C0265'})-[r:REFERRED*1..4]->(c:Customer)\nRETURN length(r) AS depth, c.id\nORDER BY depth",
+          "columns": [
+            "depth",
+            "c.id"
+          ],
+          "rows": [
+            [
+              1,
+              "C0043"
+            ],
+            [
+              1,
+              "C0110"
+            ],
+            [
+              1,
+              "C0182"
+            ],
+            [
+              1,
+              "C0222"
+            ],
+            [
+              1,
+              "C0287"
+            ],
+            [
+              2,
+              "C0068"
+            ],
+            [
+              2,
+              "C0166"
+            ],
+            [
+              2,
+              "C0217"
+            ],
+            [
+              2,
+              "C0056"
+            ],
+            [
+              3,
+              "C0062"
+            ],
+            [
+              4,
+              "C0031"
+            ],
+            [
+              4,
+              "C0181"
+            ]
+          ]
+        }
+      ]
+    },
+    "q2_fraud_rings": {
+      "seconds": 0.0039,
+      "statements": [
+        {
+          "cypher": "MATCH (c:Customer)-[:PAYS_WITH]->(m:PaymentMethod)\nRETURN m.id, count(c) AS customers\nORDER BY customers DESC, m.id\nLIMIT 10",
+          "columns": [
+            "m.id",
+            "customers"
+          ],
+          "rows": [
+            [
+              "M0044",
+              7
+            ],
+            [
+              "M0064",
+              7
+            ],
+            [
+              "M0106",
+              7
+            ],
+            [
+              "M0197",
+              7
+            ],
+            [
+              "M0072",
+              6
+            ],
+            [
+              "M0110",
+              6
+            ],
+            [
+              "M0112",
+              6
+            ],
+            [
+              "M0128",
+              6
+            ],
+            [
+              "M0142",
+              6
+            ],
+            [
+              "M0146",
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    "q2b_ring_detail": {
+      "seconds": 0.0021,
+      "statements": [
+        {
+          "cypher": "MATCH (c:Customer)-[:PAYS_WITH]->(m:PaymentMethod {id: 'M0044'}),\n      (c)-[:PLACED]->(o:Order)\nWHERE o.status = 'paid'\nRETURN count(o) AS paid_orders, sum(o.amount) AS paid_total",
+          "columns": [
+            "paid_orders",
+            "paid_total"
+          ],
+          "rows": [
+            [
+              32,
+              11999.24
+            ]
+          ]
+        }
+      ]
+    },
+    "q3_shortest_path": {
+      "seconds": 0.0005,
+      "statements": [
+        {
+          "cypher": "MATCH p = shortestPath((a:Customer {id: 'C0265'})-[*]-(b:Customer {id: 'C0068'}))\nRETURN p, length(p) AS hops",
+          "columns": [
+            "p",
+            "hops"
+          ],
+          "rows": [
+            [
+              [
+                "C0265",
+                "C0043",
+                "C0068"
+              ],
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "q4_churn_contagion": {
+      "seconds": 0.0073,
+      "statements": [
+        {
+          "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = true\nRETURN count(c) AS n",
+          "columns": [
+            "n"
+          ],
+          "rows": [
+            [
+              34
+            ]
+          ]
+        },
+        {
+          "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = true AND c.churned = true\nRETURN count(c) AS n",
+          "columns": [
+            "n"
+          ],
+          "rows": [
+            [
+              18
+            ]
+          ]
+        },
+        {
+          "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = false\nRETURN count(c) AS n",
+          "columns": [
+            "n"
+          ],
+          "rows": [
+            [
+              124
+            ]
+          ]
+        },
+        {
+          "cypher": "MATCH (ref:Customer)-[:REFERRED]->(c:Customer)\nWHERE ref.churned = false AND c.churned = true\nRETURN count(c) AS n",
+          "columns": [
+            "n"
+          ],
+          "rows": [
+            [
+              23
+            ]
+          ]
+        }
+      ]
+    },
+    "q5_two_hop_products": {
+      "seconds": 0.0016,
+      "statements": [
+        {
+          "cypher": "MATCH (seed:Customer {id: 'C0265'})-[:REFERRED*1..2]->(c:Customer)-[:PLACED]->(o:Order)-[:CONTAINS]->(p:Product)\nWHERE o.status = 'paid'\nRETURN p.name, count(o) AS orders, sum(o.amount) AS order_value\nORDER BY order_value DESC\nLIMIT 5",
+          "columns": [
+            "p.name",
+            "orders",
+            "order_value"
+          ],
+          "rows": [
+            [
+              "CSV Import",
+              10,
+              3331.25
+            ],
+            [
+              "SSO Add-on",
+              9,
+              2865.33
+            ],
+            [
+              "Team Seats Pack",
+              8,
+              2578.1
+            ],
+            [
+              "Training Credits",
+              6,
+              2012.9
+            ],
+            [
+              "Priority Support",
+              7,
+              1910.6499999999999
+            ]
+          ]
+        }
+      ]
+    },
+    "q6_top_referrers": {
+      "seconds": 0.0021,
+      "statements": [
+        {
+          "cypher": "MATCH (r:Customer)-[:REFERRED]->(c:Customer)\nRETURN r.id, r.plan, count(c) AS referred\nORDER BY referred DESC\nLIMIT 10",
+          "columns": [
+            "r.id",
+            "r.plan",
+            "referred"
+          ],
+          "rows": [
+            [
+              "C0176",
+              "starter",
+              5
+            ],
+            [
+              "C0263",
+              "starter",
+              5
+            ],
+            [
+              "C0265",
+              "growth",
+              5
+            ],
+            [
+              "C0137",
+              "pro",
+              4
+            ],
+            [
+              "C0165",
+              "growth",
+              4
+            ],
+            [
+              "C0177",
+              "starter",
+              4
+            ],
+            [
+              "C0023",
+              "starter",
+              3
+            ],
+            [
+              "C0152",
+              "enterprise",
+              3
+            ],
+            [
+              "C0187",
+              "growth",
+              3
+            ],
+            [
+              "C0273",
+              "pro",
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    "q7_shared_method_neighbours": {
+      "seconds": 0.0004,
+      "statements": [
+        {
+          "cypher": "MATCH (a:Customer {id: 'C0061'})-[:PAYS_WITH]->(m:PaymentMethod)<-[:PAYS_WITH]-(b:Customer)\nWHERE b.id <> 'C0061'\nRETURN DISTINCT b.id, b.name",
+          "columns": [
+            "b.id",
+            "b.name"
+          ],
+          "rows": [
+            [
+              "C0027",
+              "Elsa Okafor"
+            ],
+            [
+              "C0080",
+              "Tom Ali"
+            ],
+            [
+              "C0201",
+              "Noah Dubois"
+            ],
+            [
+              "C0036",
+              "Yusuf Singh"
+            ],
+            [
+              "C0038",
+              "Mina Patel"
+            ],
+            [
+              "C0175",
+              "Tom Haddad"
+            ],
+            [
+              "C0230",
+              "Clara Haddad"
+            ]
+          ]
+        }
+      ]
+    },
+    "q8_churned_in_tree": {
+      "seconds": 0.0004,
+      "statements": [
+        {
+          "cypher": "MATCH (seed:Customer {id: 'C0265'})-[r:REFERRED*1..4]->(c:Customer)\nWHERE c.churned = true\nRETURN c.id, length(r) AS depth\nORDER BY depth",
+          "columns": [
+            "c.id",
+            "depth"
+          ],
+          "rows": [
+            [
+              "C0222",
+              1
+            ],
+            [
+              "C0056",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "eval": {
+    "q1_referral_reach": {
+      "match": true,
+      "seconds": 0.0015,
+      "cypher_customers": 12,
+      "sql_customers": 12
+    },
+    "q2_fraud_rings": {
+      "match": true,
+      "seconds": 0.0034,
+      "methods": 248,
+      "rings_ge3": 27
+    },
+    "q2b_ring_detail": {
+      "match": true,
+      "seconds": 0.0099,
+      "paid_orders": 32,
+      "paid_total": 11999.24
+    },
+    "q3_shortest_path": {
+      "match": true,
+      "seconds": 0.0131,
+      "hops": 2,
+      "path": "C0265 -> C0043 -> C0068"
+    },
+    "q4_churn_contagion": {
+      "match": true,
+      "seconds": 0.0093,
+      "referred_by_churned": 34,
+      "of_them_churned": 18,
+      "referred_by_ok": 124,
+      "of_them_churned_ok": 23,
+      "churn_rate_if_referrer_churned": 0.5294,
+      "churn_rate_if_referrer_ok": 0.1855
+    },
+    "q5_two_hop_products": {
+      "match": true,
+      "seconds": 0.0036,
+      "top_product": "CSV Import",
+      "top_value": 3331.25
+    },
+    "q6_top_referrers": {
+      "match": true,
+      "seconds": 0.0025,
+      "referrers": 105,
+      "top": [
+        [
+          "C0176",
+          "starter"
+        ],
+        5
+      ]
+    },
+    "q7_shared_method_neighbours": {
+      "match": true,
+      "seconds": 0.0015,
+      "neighbours": 7
+    },
+    "q8_churned_in_tree": {
+      "match": true,
+      "seconds": 0.0011,
+      "churned_in_tree": 2
+    }
+  },
+  "headlines": {
+    "referral_tree_customers": 12,
+    "referral_depth_distribution": {
+      "1": 5,
+      "2": 4,
+      "3": 1,
+      "4": 2
+    },
+    "largest_ring_customers": 7,
+    "largest_ring_method": "M0044",
+    "rings_with_3_or_more": 27,
+    "shortest_path_hops": 2,
+    "shortest_path": "C0265 -> C0043 -> C0068",
+    "churn_rate_referrer_churned": 0.5294,
+    "churn_rate_referrer_ok": 0.1855,
+    "churned_in_referral_tree": 2,
+    "overall_churn_rate": 0.25
+  }
+}

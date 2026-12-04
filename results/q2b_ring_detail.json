@@ -1,0 +1,15 @@
+[
+  {
+    "cypher": "MATCH (c:Customer)-[:PAYS_WITH]->(m:PaymentMethod {id: 'M0044'}),\n      (c)-[:PLACED]->(o:Order)\nWHERE o.status = 'paid'\nRETURN count(o) AS paid_orders, sum(o.amount) AS paid_total",
+    "columns": [
+      "paid_orders",
+      "paid_total"
+    ],
+    "rows": [
+      [
+        32,
+        11999.24
+      ]
+    ]
+  }
+]

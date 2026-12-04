@@ -1,0 +1,19 @@
+[
+  {
+    "cypher": "MATCH p = shortestPath((a:Customer {id: 'C0265'})-[*]-(b:Customer {id: 'C0068'}))\nRETURN p, length(p) AS hops",
+    "columns": [
+      "p",
+      "hops"
+    ],
+    "rows": [
+      [
+        [
+          "C0265",
+          "C0043",
+          "C0068"
+        ],
+        2
+      ]
+    ]
+  }
+]
